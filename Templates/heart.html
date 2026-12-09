@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Heart Disease Prediction</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet">
+
+  <!-- Disable right-click -->
+  <script>
+    document.addEventListener('contextmenu', function(e) {
+      e.preventDefault();
+      alert("Right-click is disabled on this page.");
+    });
+  </script>
+
+  <style>
+    :root {
+      --bg: #080c14;
+      --surface: #0e1520;
+      --surface2: #131d2e;
+      --border: rgba(99, 179, 237, 0.12);
+      --accent: #38bdf8;
+      --accent-red: #f87171;
+      --accent-green: #34d399;
+      --text: #e2e8f0;
+      --muted: #64748b;
+      --input-bg: #0a1020;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Syne', sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(56,189,248,0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(56,189,248,0.04) 1px, transparent 1px);
+      background-size: 48px 48px;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    body::after {
+      content: '';
+      position: fixed;
+      top: -200px; right: -200px;
+      width: 600px; height: 600px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(248,113,113,0.06) 0%, transparent 70%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* ── NAV ── */
+    nav {
+      position: relative;
+      z-index: 10;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 2.5rem;
+      height: 64px;
+      background: rgba(8,12,20,0.85);
+      backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav-back {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-family: 'Space Mono', monospace;
+      font-size: 0.75rem;
+      color: var(--accent);
+      text-decoration: none;
+      letter-spacing: 0.06em;
+      transition: gap 0.2s ease, opacity 0.2s ease;
+      opacity: 0.8;
+    }
+    .nav-back:hover { gap: 12px; opacity: 1; }
+
+    .nav-title {
+      font-family: 'Space Mono', monospace;
+      font-size: 0.72rem;
+      color: var(--muted);
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+    }
+
+    /* ── PAGE LAYOUT ── */
+    .page {
+      position: relative;
+      z-index: 1;
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 3rem 1.5rem 5rem;
+    }
+
+    /* ── HEADER ── */
+    .page-header {
+      text-align: center;
+      margin-bottom: 2.5rem;
+      animation: fadeUp 0.5s ease both;
+    }
+
+    .page-tag {
+      display: inline-block;
+      font-family: 'Space Mono', monospace;
+      font-size: 0.65rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--accent-red);
+      border: 1px solid rgba(248,113,113,0.3);
+      padding: 4px 12px;
+      border-radius: 20px;
+      margin-bottom: 1rem;
+      background: rgba(248,113,113,0.05);
+    }
+
+    .page-header h1 {
+      font-size: clamp(1.8rem, 4vw, 2.8rem);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.1;
+      background: linear-gradient(135deg, #e2e8f0 40%, var(--accent-red) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 0.6rem;
+    }
+
+    .page-header p {
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ── FORM CARD ── */
+    .form-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 2.5rem;
+      animation: fadeUp 0.6s ease 0.1s both;
+    }
+
+    /* ── SECTION DIVIDERS ── */
+    .form-section-label {
+      font-family: 'Space Mono', monospace;
+      font-size: 0.62rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin: 2rem 0 1.25rem;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .form-section-label::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--border);
+    }
+    .form-section-label:first-of-type { margin-top: 0; }
+
+    /* ── INPUT GRID ── */
+    .input-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+    }
+
+    .input-grid.single { grid-template-columns: 1fr; }
+
+    @media (max-width: 540px) {
+      .input-grid { grid-template-columns: 1fr; }
+    }
+
+    /* ── FIELD ── */
+    .field { display: flex; flex-direction: column; gap: 6px; }
+
+    .field label {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text);
+      letter-spacing: 0.02em;
+    }
+
+    .field .hint {
+      font-family: 'Space Mono', monospace;
+      font-size: 0.62rem;
+      color: var(--muted);
+      margin-top: -2px;
+    }
+
+    .field input,
+    .field select {
+      background: var(--input-bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--text);
+      font-family: 'Space Mono', monospace;
+      font-size: 0.82rem;
+      padding: 10px 14px;
+      outline: none;
+      transition: border-color 0.25s ease, box-shadow 0.25s ease;
+      appearance: none;
+      -webkit-appearance: none;
+      width: 100%;
+    }
+
+    .field select {
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 12px center;
+      padding-right: 36px;
+    }
+
+    .field input:focus,
+    .field select:focus {
+      border-color: rgba(248,113,113,0.5);
+      box-shadow: 0 0 0 3px rgba(248,113,113,0.08);
+    }
+
+    .field input::placeholder { color: var(--muted); opacity: 0.6; }
+
+    /* ── SUBMIT ── */
+    .submit-btn {
+      width: 100%;
+      margin-top: 2rem;
+      padding: 14px;
+      border: 1px solid rgba(248,113,113,0.4);
+      border-radius: 10px;
+      background: rgba(248,113,113,0.1);
+      color: var(--accent-red);
+      font-family: 'Space Mono', monospace;
+      font-size: 0.82rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      transition: background 0.25s ease, box-shadow 0.25s ease, transform 0.2s ease;
+    }
+
+    .submit-btn:hover {
+      background: rgba(248,113,113,0.18);
+      box-shadow: 0 0 24px rgba(248,113,113,0.2);
+      transform: translateY(-2px);
+    }
+
+    .submit-btn:active { transform: translateY(0); }
+
+    /* ── RESULT ── */
+    .result-box {
+      margin-top: 2rem;
+      border-radius: 12px;
+      padding: 1.5rem;
+      border: 1px solid;
+      animation: fadeUp 0.5s ease both;
+    }
+
+    .result-box.positive {
+      background: rgba(248,113,113,0.07);
+      border-color: rgba(248,113,113,0.3);
+    }
+
+    .result-box.negative {
+      background: rgba(52,211,153,0.07);
+      border-color: rgba(52,211,153,0.3);
+    }
+
+    .result-label {
+      font-family: 'Space Mono', monospace;
+      font-size: 0.62rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 0.75rem;
+    }
+
+    .result-value {
+      font-size: 1.6rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin-bottom: 0.5rem;
+    }
+
+    .result-box.positive .result-value { color: var(--accent-red); }
+    .result-box.negative .result-value { color: var(--accent-green); }
+
+    .result-prob {
+      font-family: 'Space Mono', monospace;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    /* probability bar */
+    .prob-bar-track {
+      height: 4px;
+      background: rgba(255,255,255,0.06);
+      border-radius: 4px;
+      margin-top: 0.75rem;
+      overflow: hidden;
+    }
+
+    .prob-bar-fill {
+      height: 100%;
+      border-radius: 4px;
+      transition: width 1s cubic-bezier(0.34,1.56,0.64,1);
+    }
+
+    .result-box.positive .prob-bar-fill { background: var(--accent-red); }
+    .result-box.negative .prob-bar-fill { background: var(--accent-green); }
+  </style>
+</head>
+<body>
+
+  <!-- NAV -->
+  <nav>
+    <a class="nav-back" href="/">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 5l-7 7 7 7"/></svg>
+      Back to Hub
+    </a>
+    <span class="nav-title">Heart Disease Prediction</span>
+  </nav>
+
+  <!-- PAGE -->
+  <div class="page">
+
+    <div class="page-header">
+      <div class="page-tag">Logistic Regression</div>
+      <h1>Heart Disease<br>Prediction</h1>
+      <p>Enter patient clinical data to get a risk assessment</p>
+    </div>
+
+    <div class="form-card">
+      <form method="POST" action="/predict_heart">
+
+        <!-- NUMERIC -->
+        <div class="form-section-label">Numeric Features</div>
+        <div class="input-grid">
+
+          <div class="field">
+            <label for="Age">Age</label>
+            <span class="hint">Patient age in years</span>
+            <input type="number" name="Age" id="Age" placeholder="e.g. 52" required>
+          </div>
+
+          <div class="field">
+            <label for="RestingBP">Resting Blood Pressure</label>
+            <span class="hint">mmHg</span>
+            <input type="number" name="RestingBP" id="RestingBP" placeholder="e.g. 120" required>
+          </div>
+
+          <div class="field">
+            <label for="Cholesterol">Cholesterol</label>
+            <span class="hint">mg/dL</span>
+            <input type="number" name="Cholesterol" id="Cholesterol" placeholder="e.g. 200" required>
+          </div>
+
+          <div class="field">
+            <label for="MaxHR">Maximum Heart Rate</label>
+            <span class="hint">bpm</span>
+            <input type="number" name="MaxHR" id="MaxHR" placeholder="e.g. 150" required>
+          </div>
+
+          <div class="field">
+            <label for="Oldpeak">Oldpeak</label>
+            <span class="hint">ST depression (exercise)</span>
+            <input type="number" step="0.1" name="Oldpeak" id="Oldpeak" placeholder="e.g. 1.5" required>
+          </div>
+
+        </div>
+
+        <!-- CATEGORICAL -->
+        <div class="form-section-label">Categorical Features</div>
+        <div class="input-grid">
+
+          <div class="field">
+            <label for="Sex">Sex</label>
+            <select name="Sex" id="Sex" required>
+              <option value="M">Male</option>
+              <option value="F">Female</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="ChestPainType">Chest Pain Type</label>
+            <select name="ChestPainType" id="ChestPainType" required>
+              <option value="ATA">ATA</option>
+              <option value="NAP">NAP</option>
+              <option value="ASY">ASY</option>
+              <option value="TA">TA</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="FastingBS">Fasting Blood Sugar</label>
+            <select name="FastingBS" id="FastingBS" required>
+              <option value="0">0 — ≤120 mg/dL</option>
+              <option value="1">1 — &gt;120 mg/dL</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="RestingECG">Resting ECG</label>
+            <select name="RestingECG" id="RestingECG" required>
+              <option value="Normal">Normal</option>
+              <option value="ST">ST</option>
+              <option value="LVH">LVH</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="ExerciseAngina">Exercise Induced Angina</label>
+            <select name="ExerciseAngina" id="ExerciseAngina" required>
+              <option value="N">No</option>
+              <option value="Y">Yes</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="ST_Slope">ST Slope</label>
+            <select name="ST_Slope" id="ST_Slope" required>
+              <option value="Up">Up</option>
+              <option value="Flat">Flat</option>
+              <option value="Down">Down</option>
+            </select>
+          </div>
+
+        </div>
+
+        <!-- SUBMIT -->
+        <button type="submit" class="submit-btn">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+          Run Prediction
+        </button>
+
+      </form>
+
+      <!-- RESULT -->
+      {% if prediction is defined %}
+      <div class="result-box {% if prediction == 'Yes' or prediction == 1 or prediction == '1' %}positive{% else %}negative{% endif %}">
+        <div class="result-label">// Prediction Result</div>
+        <div class="result-value">Heart Disease: {{ prediction }}</div>
+        <div class="result-prob">Probability — {{ probability }}%</div>
+        <div class="prob-bar-track">
+          <div class="prob-bar-fill" style="width: {{ probability }}%"></div>
+        </div>
+      </div>
+      {% endif %}
+
+    </div>
+  </div>
+
+</body>
+</html>
+```

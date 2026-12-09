@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>ML Models — Nashat</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet">
+
+  <!-- Disable right-click -->
+  <script>
+    document.addEventListener('contextmenu', function(e) {
+      e.preventDefault();
+      alert("Right-click is disabled on this page.");
+    });
+  </script>
+
+  <style>
+    :root {
+      --bg: #080c14;
+      --surface: #0e1520;
+      --surface2: #131d2e;
+      --border: rgba(99, 179, 237, 0.12);
+      --accent1: #38bdf8;
+      --accent2: #818cf8;
+      --accent3: #34d399;
+      --accent4: #fb923c;
+      --accent5: #f472b6;
+      --text: #e2e8f0;
+      --muted: #64748b;
+      --glow1: rgba(56, 189, 248, 0.15);
+      --glow2: rgba(129, 140, 248, 0.12);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Syne', sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* Animated grid background */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(56,189,248,0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(56,189,248,0.04) 1px, transparent 1px);
+      background-size: 48px 48px;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* Glowing orbs */
+    body::after {
+      content: '';
+      position: fixed;
+      top: -200px;
+      left: -200px;
+      width: 700px;
+      height: 700px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(56,189,248,0.07) 0%, transparent 70%);
+      pointer-events: none;
+      z-index: 0;
+      animation: drift 12s ease-in-out infinite alternate;
+    }
+
+    @keyframes drift {
+      from { transform: translate(0, 0); }
+      to   { transform: translate(80px, 60px); }
+    }
+
+    /* ── NAVBAR ── */
+    nav {
+      position: relative;
+      z-index: 10;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 2.5rem;
+      height: 64px;
+      background: rgba(8,12,20,0.85);
+      backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav-logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-family: 'Space Mono', monospace;
+      font-size: 0.85rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: var(--accent1);
+      text-decoration: none;
+    }
+
+    .nav-logo .dot {
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      background: var(--accent1);
+      box-shadow: 0 0 8px var(--accent1);
+      animation: pulse 2s ease-in-out infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50%       { opacity: 0.6; transform: scale(0.8); }
+    }
+
+    .nav-badge {
+      font-family: 'Space Mono', monospace;
+      font-size: 0.7rem;
+      color: var(--muted);
+      border: 1px solid var(--border);
+      padding: 4px 10px;
+      border-radius: 20px;
+    }
+
+    /* ── HERO ── */
+    .hero {
+      position: relative;
+      z-index: 1;
+      text-align: center;
+      padding: 5rem 1.5rem 3rem;
+    }
+
+    .hero-tag {
+      display: inline-block;
+      font-family: 'Space Mono', monospace;
+      font-size: 0.7rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--accent1);
+      border: 1px solid rgba(56,189,248,0.3);
+      padding: 5px 14px;
+      border-radius: 20px;
+      margin-bottom: 1.5rem;
+      background: rgba(56,189,248,0.05);
+    }
+
+    .hero h1 {
+      font-size: clamp(2.5rem, 6vw, 4.5rem);
+      font-weight: 800;
+      line-height: 1.05;
+      letter-spacing: -0.02em;
+      margin-bottom: 1rem;
+      background: linear-gradient(135deg, #e2e8f0 30%, var(--accent1) 70%, var(--accent2) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .hero p {
+      color: var(--muted);
+      font-size: 1.05rem;
+      max-width: 480px;
+      margin: 0 auto 0.5rem;
+      line-height: 1.6;
+    }
+
+    .hero-sub {
+      font-family: 'Space Mono', monospace;
+      font-size: 0.75rem;
+      color: rgba(100,116,139,0.6);
+      margin-top: 0.4rem;
+    }
+
+    /* ── CARDS GRID ── */
+    .grid {
+      position: relative;
+      z-index: 1;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 1.25rem;
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 0 1.5rem 5rem;
+    }
+
+    .card {
+      position: relative;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 2rem;
+      overflow: hidden;
+      transition: transform 0.35s cubic-bezier(0.34,1.56,0.64,1),
+                  border-color 0.3s ease,
+                  box-shadow 0.3s ease;
+      animation: fadeUp 0.6s ease both;
+    }
+
+    .card:nth-child(1) { animation-delay: 0.1s; }
+    .card:nth-child(2) { animation-delay: 0.2s; }
+    .card:nth-child(3) { animation-delay: 0.3s; }
+    .card:nth-child(4) { animation-delay: 0.4s; }
+    .card:nth-child(5) { animation-delay: 0.5s; }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(28px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .card::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      opacity: 0;
+      transition: opacity 0.4s ease;
+      pointer-events: none; 
+    }
+
+    .card:hover {
+      transform: translateY(-6px) scale(1.01);
+    }
+
+    .card:hover::before { opacity: 1; }
+
+    /* Per-card accent colors */
+    .card[data-color="sky"]    { --c: var(--accent1); --glow: rgba(56,189,248,0.12); }
+    .card[data-color="indigo"] { --c: var(--accent2); --glow: rgba(129,140,248,0.12); }
+    .card[data-color="green"]  { --c: var(--accent3); --glow: rgba(52,211,153,0.12); }
+    .card[data-color="orange"] { --c: var(--accent4); --glow: rgba(251,146,60,0.12); }
+    .card[data-color="pink"]   { --c: var(--accent5); --glow: rgba(244,114,182,0.12); }
+
+    .card:hover {
+      border-color: var(--c);
+      box-shadow: 0 0 0 1px var(--c), 0 20px 60px var(--glow), 0 4px 20px rgba(0,0,0,0.4);
+    }
+
+    .card::before {
+      background: radial-gradient(ellipse at 50% 0%, var(--glow) 0%, transparent 70%);
+    }
+
+    /* Card innards */
+    .card-icon {
+      width: 44px; height: 44px;
+      border-radius: 10px;
+      background: color-mix(in srgb, var(--c) 15%, transparent);
+      border: 1px solid color-mix(in srgb, var(--c) 25%, transparent);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.3rem;
+      margin-bottom: 1.25rem;
+      transition: transform 0.3s ease;
+    }
+
+    .card:hover .card-icon { transform: scale(1.1) rotate(-4deg); }
+
+    .card-algo {
+      font-family: 'Space Mono', monospace;
+      font-size: 0.65rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--c);
+      margin-bottom: 0.5rem;
+      opacity: 0.85;
+    }
+
+    .card-title {
+      font-size: 1.15rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      color: var(--text);
+      margin-bottom: 0.7rem;
+      line-height: 1.3;
+    }
+
+    .card-desc {
+      font-size: 0.82rem;
+      color: var(--muted);
+      line-height: 1.6;
+      margin-bottom: 1.5rem;
+    }
+
+    .card-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 20px;
+      border-radius: 8px;
+      font-family: 'Space Mono', monospace;
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-decoration: none;
+      background: color-mix(in srgb, var(--c) 12%, transparent);
+      color: var(--c);
+      border: 1px solid color-mix(in srgb, var(--c) 30%, transparent);
+      transition: background 0.25s ease, box-shadow 0.25s ease, transform 0.2s ease;
+    }
+
+    .card-btn:hover {
+      background: color-mix(in srgb, var(--c) 22%, transparent);
+      box-shadow: 0 0 18px color-mix(in srgb, var(--c) 30%, transparent);
+      transform: translateX(3px);
+    }
+
+    .card-btn svg {
+      transition: transform 0.25s ease;
+    }
+
+    .card-btn:hover svg { transform: translateX(4px); }
+
+    /* Card number watermark */
+    .card-num {
+      position: absolute;
+      top: 1.25rem;
+      right: 1.5rem;
+      font-family: 'Space Mono', monospace;
+      font-size: 0.65rem;
+      color: var(--muted);
+      opacity: 0.4;
+    }
+
+    /* ── FOOTER ── */
+    footer {
+      position: relative;
+      z-index: 1;
+      text-align: center;
+      padding: 1.5rem;
+      border-top: 1px solid var(--border);
+      font-family: 'Space Mono', monospace;
+      font-size: 0.7rem;
+      color: var(--muted);
+      opacity: 0.6;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- NAVBAR -->
+  <nav>
+    <a class="nav-logo" href="#">
+      <span class="dot"></span>
+      ML_MODELS // NASHAT
+    </a>
+    <span class="nav-badge">Machine Learning Course</span>
+  </nav>
+
+  <!-- HERO -->
+  <div class="hero">
+    <div class="hero-tag">Interactive Deployments</div>
+    <h1>Machine Learning<br>Model Hub</h1>
+    <p>Explore and interact with trained ML models — each built from scratch during the semester.</p>
+    <div class="hero-sub">// select a model below to get started</div>
+  </div>
+
+  <!-- CARDS -->
+  <div class="grid">
+
+    <div class="card" data-color="sky">
+      <span class="card-num">01</span>
+      <div class="card-icon">🫀</div>
+      <div class="card-algo">Logistic Regression</div>
+      <div class="card-title">Heart Disease Prediction</div>
+      <div class="card-desc">Binary classification model trained to predict the likelihood of heart disease based on clinical features.</div>
+      <a href="/heart" class="card-btn">
+        Launch Model
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+      </a>
+    </div>
+
+    <div class="card" data-color="green">
+      <span class="card-num">02</span>
+      <div class="card-icon">💼</div>
+      <div class="card-algo">Linear Regression</div>
+      <div class="card-title">Salary Prediction</div>
+      <div class="card-desc">Continuous output regression model that estimates salary based on experience and other input variables.</div>
+      <a href="/salary" class="card-btn">
+        Launch Model
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+      </a>
+    </div>
+
+    <div class="card" data-color="orange">
+      <span class="card-num">03</span>
+      <div class="card-icon">📊</div>
+      <div class="card-algo">K-Nearest Neighbors</div>
+      <div class="card-title">Income Prediction</div>
+      <div class="card-desc">KNN classifier that categorizes income levels based on demographic and employment features.</div>
+      <a href="/income" class="card-btn">
+        Launch Model
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+      </a>
+    </div>
+
+    <div class="card" data-color="indigo">
+      <span class="card-num">04</span>
+      <div class="card-icon">📉</div>
+      <div class="card-algo">Gradient Descent</div>
+      <div class="card-title">Exam Score Prediction</div>
+      <div class="card-desc">Regression model optimized via gradient descent to predict exam scores from study-related inputs.</div>
+      <a href="/exam" class="card-btn">
+        Launch Model
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+      </a>
+    </div>
+
+    <div class="card" data-color="pink">
+      <span class="card-num">05</span>
+      <div class="card-icon">🎯</div>
+      <div class="card-algo">K-Nearest Neighbors</div>
+      <div class="card-title">Exam Score Prediction (KNN)</div>
+      <div class="card-desc">Alternative KNN approach to exam score prediction — compare it against the gradient descent variant.</div>
+      <a href="/knn_exam" class="card-btn">
+        Launch Model
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+      </a>
+    </div>
+
+  </div>
+
+  <footer>
+    Built with Flask · Scikit-learn · Nashat © 2025
+  </footer>
+
+</body>
+</html>
+```

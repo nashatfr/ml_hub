@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Exam Score Prediction</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <!-- Bootstrap -->
+  <link rel="stylesheet"
+        href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+
+</head>
+
+<body class="bg-light">
+
+  <!-- Navbar -->
+  <nav class="navbar navbar-dark bg-dark mb-4">
+    <div class="container">
+      <a class="navbar-brand" href="/">Back to Home</a>
+      <span class="navbar-text">Exam Score Prediction (Gradient Descent)</span>
+    </div>
+  </nav>
+
+  <!-- Main Container -->
+  <div class="container">
+    <div class="card shadow-sm p-4">
+
+      <h3 class="mb-4 text-center">Enter Student Data</h3>
+
+      <!-- Study Hours -->
+      <div class="mb-3">
+        <label class="form-label">Study Hours</label>
+        <input type="number" step="0.1" id="study_hours"
+               class="form-control" placeholder="e.g. 5">
+      </div>
+
+      <!-- Class Attendance -->
+      <div class="mb-3">
+        <label class="form-label">Class Attendance (%)</label>
+        <input type="number" step="0.1" id="class_attendance"
+               class="form-control" placeholder="e.g. 85">
+      </div>
+
+      <!-- Sleep Hours -->
+      <div class="mb-4">
+        <label class="form-label">Sleep Hours</label>
+        <input type="number" step="0.1" id="sleep_hours"
+               class="form-control" placeholder="e.g. 7">
+      </div>
+
+      <!-- Predict Button -->
+      <div class="d-grid">
+        <button class="btn btn-info" onclick="predictExam()">
+          Predict Exam Score
+        </button>
+      </div>
+
+      <!-- Result -->
+      <div id="result"
+           class="alert alert-info mt-4 text-center"
+           style="display:none;">
+      </div>
+
+    </div>
+  </div>
+
+  <!-- AJAX Script -->
+  <script>
+    async function predictExam() {
+
+      const study_hours = document.getElementById("study_hours").value;
+      const class_attendance = document.getElementById("class_attendance").value;
+      const sleep_hours = document.getElementById("sleep_hours").value;
+
+      if (!study_hours || !class_attendance || !sleep_hours) {
+        alert("Please fill in all fields.");
+        return;
+      }
+
+      const response = await fetch("/predict_exam", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          study_hours: study_hours,
+          class_attendance: class_attendance,
+          sleep_hours: sleep_hours
+        })
+      });
+
+      const data = await response.json();
+
+      const resultDiv = document.getElementById("result");
+      resultDiv.style.display = "block";
+      resultDiv.innerHTML =
+        "<strong>Predicted Exam Score:</strong> " + data.prediction;
+    }
+  </script>
+
+</body>
+</html>

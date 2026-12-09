@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>KNN Exam Score Prediction</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+  <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+</head>
+<body class="bg-light">
+  <nav class="navbar navbar-dark bg-dark mb-4">
+    <div class="container">
+      <a class="navbar-brand" href="/">Back to Home</a>
+      <span class="navbar-text">KNN Exam Score Prediction</span>
+    </div>
+  </nav>
+
+  <div class="container">
+    <div class="card shadow-sm p-4 mb-5">
+      <h3 class="mb-3 text-center">Enter Student Data</h3>
+      <form id="knnForm">
+        <!-- Numeric features -->
+        <div class="mb-3">
+          <label class="form-label">Study Hours</label>
+          <input type="number" step="0.1" class="form-control" name="study_hours" required>
+        </div>
+        <div class="mb-3">
+          <label class="form-label">Class Attendance (%)</label>
+          <input type="number" step="0.1" class="form-control" name="class_attendance" required>
+        </div>
+        <div class="mb-3">
+          <label class="form-label">Sleep Hours</label>
+          <input type="number" step="0.1" class="form-control" name="sleep_hours" required>
+        </div>
+
+        <!-- Ordinal features -->
+        <div class="mb-3">
+          <label class="form-label">Sleep Quality</label>
+          <select class="form-select" name="sleep_quality" required>
+            <option value="poor">Poor</option>
+            <option value="average">Average</option>
+            <option value="good">Good</option>
+          </select>
+        </div>
+        <div class="mb-3">
+          <label class="form-label">Facility Rating</label>
+          <select class="form-select" name="facility_rating" required>
+            <option value="low">Low</option>
+            <option value="medium">Medium</option>
+            <option value="high">High</option>
+          </select>
+        </div>
+
+        <!-- Nominal feature -->
+        <div class="mb-3">
+          <label class="form-label">Study Method</label>
+          <select class="form-select" name="study_method" required>
+            <option value="coaching">Coaching</option>
+            <option value="online videos">Online Videos</option>
+            <option value="mixed">Mixed</option>
+            <option value="self-study">Self-Study</option>
+            <option value="group study">Group Study</option>
+          </select>
+        </div>
+
+        <div class="d-grid">
+          <button type="submit" class="btn btn-info">Predict</button>
+        </div>
+      </form>
+
+      <!-- Result -->
+      <div id="result" class="alert alert-info mt-4" style="display:none;">
+        <h5>Prediction Result:</h5>
+        <p><strong>Predicted Exam Score:</strong> <span id="predValue"></span></p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    $(document).ready(function(){
+      $("#knnForm").on("submit", function(e){
+        e.preventDefault();
+
+        let formData = {};
+        $(this).serializeArray().forEach(function(item){
+          formData[item.name] = item.value.toLowerCase();  // lowercase for encoders
+        });
+
+        $.ajax({
+          url: "/predict_knn_exam",
+          type: "POST",
+          contentType: "application/json",
+          data: JSON.stringify(formData),
+          success: function(response){
+            $("#predValue").text(response.prediction);
+            $("#result").show();
+          },
+          error: function(){
+            alert("Error occurred while predicting.");
+          }
+        });
+      });
+    });
+  </script>
+</body>
+</html>
